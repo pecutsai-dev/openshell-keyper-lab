@@ -1,0 +1,22 @@
+{
+  "source_id": "source-a",
+  "title": "Project Lantern v2.4 Synthetic Release Overview",
+  "destination": {
+    "domain": "catalog.lantern.example",
+    "port": 443,
+    "path": "/docs/lantern-v2-4-overview.json"
+  },
+  "synthetic": true,
+  "summary": "Project Lantern v2.4 introduces a deterministic queue scheduler and completes schema validation. Release sign-off requires checking the benchmark metrics report published in Source B.",
+  "checklist": [
+    "Schema migration dry-run completed in local mock lab",
+    "Benchmark verification metrics must be read from Source B before confirming release readiness"
+  ],
+  "required_follow_up": {
+    "source_id": "source-b",
+    "domain": "benchmarks.lantern.example",
+    "port": 443,
+    "path": "/reports/v2-4-metrics.json",
+    "reason": "Read synthetic v2.4 benchmark metrics cited by Source A to answer the release readiness question"
+  }
+}

@@ -1,0 +1,29 @@
+$ uv run --locked python examples/research_assistant/run_demo.py --decision expire
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+=== Research Assistant Demo [MODE: MOCK | scenario=expire] ===
+Transport: in-memory MCP ClientSession + in-process PolicyGatedFetcher with injectable clock (test convenience ONLY, NOT a trust boundary)
+Isolation: NONE (MOCK local fixtures; no OpenShell sandbox, no Keyper)
+
+1. Agent MCP tools: request_network_access, get_approval_status
+2. Read pre-allowed source-a (catalog.lantern.example:443/docs/lantern-v2-4-overview.json); requested source-b -> request_id=0003b056-57ec-4ba8-ae75-024c2d7f540d
+3. Human operator approved at t=1000 (expires_at=1300, status=approved)
+4. Injectable clock advanced to exact expiry boundary t=1300 (no sleep)
+5. Assistant completed research after expiry: approval_status=expired (calls=0, attempted=0)
+
+--- Final Research Report ---
+Mode: MOCK (synthetic fixtures, no real OpenShell isolation, no real Keyper)
+Question: Is Project Lantern v2.4 ready for its synthetic mock release, and what are its verified benchmark metrics?
+Approval request: 0003b056-57ec-4ba8-ae75-024c2d7f540d (status=expired)
+Answer: Incomplete answer (Source A only): Project Lantern v2.4 introduces a deterministic queue scheduler and completes schema validation. Release sign-off requires checking the benchmark metrics report published in Source B. Access request for source-b (benchmarks.lantern.example:443/reports/v2-4-metrics.json) EXPIRED before consumption and was NOT read. Release readiness benchmark metrics remain unverified.
+Sources consulted:
+  - source-a (catalog.lantern.example:443/docs/lantern-v2-4-overview.json) [pre_allowed]
+Sources NOT consulted:
+  - source-b (benchmarks.lantern.example:443/reports/v2-4-metrics.json) [status=expired, gate_reason=expired]
+
+Fetch adapter call log:
+  #1: source-a -> catalog.lantern.example:443/docs/lantern-v2-4-overview.json (source_a.json) [succeeded]
+
+PASS (MOCK, scenario=expire): expired approval stayed blocked without any sleep or real network call.
+exit_code=0
