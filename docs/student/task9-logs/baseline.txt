@@ -1,0 +1,83 @@
+=== Environment ===
+Timestamp: 2026-12-03T03:34:37Z
+Host: <host>
+OS: Linux <host> 7.0.0-44-generic #44-Ubuntu SMP PREEMPT_DYNAMIC Fri Nov  6 02:38:04 UTC 2026 x86_64 GNU/Linux
+Commit: 153a665fdcef6b1197f1f9ae43b49b501902b8e7
+uv version: uv 0.13.9 (x86_64-unknown-linux-gnu)
+
+=== Command 1: uv sync --locked ===
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+Resolved 45 packages in 8ms
+   Building openshell-keyper-approval-lab @ file://<repo>
+Downloading cryptography (4.5MiB)
+Downloading pygments (1.2MiB)
+Downloading pydantic-core (2.1MiB)
+      Built openshell-keyper-approval-lab @ file://<repo>
+ Downloaded pygments
+ Downloaded pydantic-core
+ Downloaded cryptography
+Prepared 35 packages in 5.18s
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 35 packages in 52ms
+ + annotated-types==0.8.0
+ + anyio==4.15.1
+ + attrs==26.1.0
+ + certifi==2026.10.23
+ + cffi==2.1.1
+ + click==8.5.0
+ + cryptography==50.0.2
+ + h11==0.16.0
+ + httpcore==1.0.9
+ + httpx==0.28.1
+ + httpx-sse==0.4.3
+ + idna==3.20
+ + iniconfig==2.3.1
+ + jsonschema==4.26.0
+ + jsonschema-specifications==2025.9.1
+ + mcp==1.30.0
+ + openshell-keyper-approval-lab==0.1.0 (from file://<repo>)
+ + packaging==26.3
+ + pluggy==1.7.0
+ + pycparser==3.12
+ + pydantic==2.14.1
+ + pydantic-core==2.50.1
+ + pydantic-settings==2.16.2
+ + pygments==2.21.0
+ + pyjwt==2.15.1
+ + pytest==9.2.0
+ + python-dotenv==1.2.4
+ + python-multipart==0.0.32
+ + referencing==0.37.0
+ + rpds-py==2026.9.1
+ + sse-starlette==3.6.0
+ + starlette==1.10.0
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.4
+ + uvicorn==0.54.0
+EXIT_CODE=0
+
+Python version (in venv): Python 3.12.16
+
+=== Command 2: uv run --locked python -m approval_lab.demo ===
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+MCP tools: request_network_access, get_approval_status
+1. MCP request: 89bde6d0-5231-467d-982f-7ae38ed0f04b pending
+2. Before approval: {'applied': False, 'simulated': True, 'reason': 'not_approved'}
+3. Unauthorized mock identity: {'error': 'approver_not_authorized'}
+4. Separate operator CLI: approved by demo-approver
+5. MCP status: approved
+6. Different port: {'applied': False, 'simulated': True, 'reason': 'change_mismatch'}
+7. Exact simulated update: {'applied': True, 'simulated': True, 'change': {'sandbox_id': 'sandbox-demo', 'domain': 'api.example.com', 'port': 443, 'operation': 'network.allow', 'protocol': 'tcp'}}
+8. Replay: {'applied': False, 'simulated': True, 'reason': 'already_consumed'}
+PASS: no real network rule or OpenShell policy was changed.
+EXIT_CODE=0
+
+=== Command 3: uv run --locked pytest -q ===
+..................................................                       [100%]
+50 passed, 1 skipped in 0.95s
+EXIT_CODE=0
