@@ -1,0 +1,107 @@
+=== Environment ===
+Timestamp: 2026-12-03T03:40:38Z
+Host: <host>
+OS: Linux <host> 7.0.0-44-generic #44-Ubuntu SMP PREEMPT_DYNAMIC Fri Nov  6 02:38:04 UTC 2026 x86_64 GNU/Linux
+Commit: 153a665fdcef6b1197f1f9ae43b49b501902b8e7
+uv version: uv 0.13.9 (x86_64-unknown-linux-gnu)
+Python version (in venv): Python 3.12.16
+Mode: MOCK (no real OpenShell runtime, no real Keyper)
+
+=== Command 1: uv run --locked pytest -v tests/test_boundary_task9.py --runxfail (verify raw product failure) ===
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- <repo>/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: <repo>
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 2 items
+
+tests/test_boundary_task9.py::test_blank_approver_subject_is_rejected[] FAILED [ 50%]
+tests/test_boundary_task9.py::test_blank_approver_subject_is_rejected[   ] FAILED [100%]
+
+=================================== FAILURES ===================================
+__________________ test_blank_approver_subject_is_rejected[] ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-<user>/pytest-1/test_blank_approver_subject_is0')
+subject = ''
+
+    @pytest.mark.xfail(
+        strict=True,
+        reason=(
+            "ApprovalService.decide() omits non-blank identity.subject validation "
+            "(unlike openshell_policy.py:106) and ApprovalStore.consume() does not "
+            "reject whitespace-only approver_id."
+        ),
+    )
+    @pytest.mark.parametrize("subject", ["", "   "])
+    def test_blank_approver_subject_is_rejected(tmp_path, subject):
+        now = [1000.0]
+        store = ApprovalStore(tmp_path / "approvals.sqlite3")
+        service = ApprovalService(
+            store,
+            _BlankSubjectIdentityAdapter(subject),
+            clock=lambda: now[0],
+        )
+        change = NetworkChange("sandbox-a", "api.example.com", 443)
+        request_id = service.request(change, "Verify approver subject boundary")["request_id"]
+    
+>       with pytest.raises(ApprovalError, match="approver_not_authorized"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ApprovalError
+
+tests/test_boundary_task9.py:46: Failed
+_________________ test_blank_approver_subject_is_rejected[   ] _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-<user>/pytest-1/test_blank_approver_subject_is1')
+subject = '   '
+
+    @pytest.mark.xfail(
+        strict=True,
+        reason=(
+            "ApprovalService.decide() omits non-blank identity.subject validation "
+            "(unlike openshell_policy.py:106) and ApprovalStore.consume() does not "
+            "reject whitespace-only approver_id."
+        ),
+    )
+    @pytest.mark.parametrize("subject", ["", "   "])
+    def test_blank_approver_subject_is_rejected(tmp_path, subject):
+        now = [1000.0]
+        store = ApprovalStore(tmp_path / "approvals.sqlite3")
+        service = ApprovalService(
+            store,
+            _BlankSubjectIdentityAdapter(subject),
+            clock=lambda: now[0],
+        )
+        change = NetworkChange("sandbox-a", "api.example.com", 443)
+        request_id = service.request(change, "Verify approver subject boundary")["request_id"]
+    
+>       with pytest.raises(ApprovalError, match="approver_not_authorized"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ApprovalError
+
+tests/test_boundary_task9.py:46: Failed
+=========================== short test summary info ============================
+FAILED tests/test_boundary_task9.py::test_blank_approver_subject_is_rejected[]
+FAILED tests/test_boundary_task9.py::test_blank_approver_subject_is_rejected[   ]
+============================== 2 failed in 0.07s ===============================
+EXIT_CODE=1
+
+=== Command 2: uv run --locked pytest -v tests/test_boundary_task9.py ===
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- <repo>/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: <repo>
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 2 items
+
+tests/test_boundary_task9.py::test_blank_approver_subject_is_rejected[] XFAIL [ 50%]
+tests/test_boundary_task9.py::test_blank_approver_subject_is_rejected[   ] XFAIL [100%]
+
+============================== 2 xfailed in 0.07s ==============================
+EXIT_CODE=0
+
+=== Command 3: uv run --locked pytest -q (whole suite) ===
+...............................................xx...                     [100%]
+50 passed, 1 skipped, 2 xfailed in 2.34s
+EXIT_CODE=0
