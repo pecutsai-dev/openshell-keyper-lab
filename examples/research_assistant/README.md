@@ -85,10 +85,12 @@ These are two different checks, and passing one doesn't imply the other.
 
 If only the network rule existed, an approval for `benchmarks.lantern.example:443` would allow any path on that host. If only the application check existed, a compromised agent could still open other connections. A real deployment needs both. This example only simulates the first one.
 
+**Path binding is the gateway's job, by design.** The core approval record deliberately stays at `(sandbox_id, domain, port)`. That contract is the shared boundary with the OpenShell and Keyper integration work, so the example does not extend it. Instead, the gateway checks the exact path before it consumes the approval, and a wrong path returns `destination_mismatch` with the approval left unused. Adding the path or action to the core record would be a separate proposal, to be raised once the integration has settled.
+
 ## Limitations
 
 - Mock only: no HTTP requests, no sandbox, no OS or network isolation. The separate processes show the intended trust roles, but they share one machine and one SQLite file. A real setup must keep the agent away from the approval database.
-- Path binding is enforced by this example's gateway, not by the core approval record.
+- Path binding is enforced by this example's gateway, not by the core approval record (see above).
 - If the fixture read fails after the approval was consumed, the approval stays used. The report says the source was not read. This is deliberate: a single-use approval is never handed back.
 - `demo-approver` and `demo-viewer` are local test selectors, not authentication.
 - The agent loop is fixed code; source A's `required_follow_up` field triggers the request for B.
@@ -96,4 +98,4 @@ If only the network rule existed, an approval for `benchmarks.lantern.example:44
 ## Next steps
 
 - Run the same flow against a disposable OpenShell sandbox and a controlled test destination (the optional extension in #7), pinning versions.
-- Carry the path or action into the approval record itself, which needs a core change agreed with the maintainer.
+- A separate proposal to carry the path or action in the core approval record, once the OpenShell and Keyper integration has settled.
