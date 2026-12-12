@@ -103,7 +103,7 @@ class PolicyApprovals:
         context = self.context(request_id, approve)
         try:
             identity = self.verifier.verify_decision(assertion, context)
-            if not identity.subject or "network_approver" not in identity.roles:
+            if not identity.subject or not identity.subject.strip() or "network_approver" not in identity.roles:
                 raise ApprovalError("approver_not_authorized")
         except ApprovalError as exc:
             self.store.reject_identity(request_id, self.clock(), exc.code)

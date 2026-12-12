@@ -116,7 +116,7 @@ class ApprovalStore:
                 result = "already_consumed"
             elif row["expires_at"] <= now:
                 result = "expired"
-            elif row["status"] != "approved" or not row["approver_id"]:
+            elif row["status"] != "approved" or not (row["approver_id"] or "").strip():
                 result = "not_approved"
             else:
                 changed = db.execute(
