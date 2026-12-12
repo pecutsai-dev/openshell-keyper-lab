@@ -31,7 +31,7 @@ class ApprovalService:
             raise ValueError("approve must be a boolean")
         try:
             identity = self.identity.authenticate(credential)
-            if "network_approver" not in identity.roles:
+            if not identity.subject or not identity.subject.strip() or "network_approver" not in identity.roles:
                 raise ApprovalError("approver_not_authorized")
         except ApprovalError as exc:
             self.store.reject_identity(request_id, self.clock(), exc.code)

@@ -23,14 +23,6 @@ class _BlankSubjectIdentityAdapter:
         return Identity(self._subject, frozenset({"network_approver"}))
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "ApprovalService.decide() omits non-blank identity.subject validation "
-        "(unlike openshell_policy.py:106) and ApprovalStore.consume() does not "
-        "reject whitespace-only approver_id."
-    ),
-)
 @pytest.mark.parametrize("subject", ["", "   "])
 def test_blank_approver_subject_is_rejected(tmp_path, subject):
     now = [1000.0]
@@ -49,3 +41,15 @@ def test_blank_approver_subject_is_rejected(tmp_path, subject):
     assert service.status(request_id)["status"] == "pending"
     assert store.events(request_id)[-1]["event"] == "decision_rejected"
     assert apply_mock_policy_update(service, request_id, change)["reason"] == "not_approved"
+
+
+def test_consume_rejects_whitespace_only_approver_id(tmp_path):
+    """The store guard holds on its own, even if a caller bypasses ApprovalService.decide()."""
+    now = [1000.0]
+    clock = lambda: now[0]
+    store = ApprovalStore(tmp_path / "approvals.sqlite3")
+    change = NetworkChange("sandbox-a", "api.example.com", 443)
+    store.create("req-blank", change, "Store-level guard", now[0], now[0] + 300)
+    assert store.decide("req-blank", "   ", True, clock) == "approved"
+
+    assert store.consume("req-blank", change, clock) == "not_approved"
