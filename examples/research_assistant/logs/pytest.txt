@@ -1,0 +1,12 @@
+cwd: <repo>
+python: Python 3.12.16
+$ uv run --locked pytest -q tests/test_research_assistant.py
+.................                                                        [100%]
+17 passed in 4.20s
+exit_code=0
+
+$ uv run --locked pytest -q
+........................................................................ [ 80%]
+..................                                                       [100%]
+90 passed in 5.61s
+exit_code=0

@@ -1,0 +1,31 @@
+$ uv run --locked python examples/research_assistant/run_demo.py --decision deny
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+=== Research Assistant Demo [MODE: MOCK | scenario=deny] ===
+Transport: real MCP stdio agent server + separate gateway CLI + upstream approval_lab.cli
+Isolation: NONE (MOCK local fixtures; no OpenShell sandbox, no Keyper)
+
+1. Agent MCP tools: request_network_access, get_approval_status
+2. Read pre-allowed source-a (catalog.lantern.example:443/docs/lantern-v2-4-overview.json)
+   Discovered need for source-b (benchmarks.lantern.example:443/reports/v2-4-metrics.json)
+   Created pending request via Agent MCP: request_id=d7cc2b1c-8b54-4138-9a44-c8f8f4aebbb9 status=pending
+3. Pre-approval fetch for source-b: allowed=False reason=not_approved (calls=0, attempted=0)
+4. Upstream operator CLI (deny): status=denied approver=demo-approver
+5. Assistant completed research: approval_status=denied sources_consulted=['source-a']
+
+--- Final Research Report ---
+Mode: MOCK (synthetic fixtures, no real OpenShell isolation, no real Keyper)
+Question: Is Project Lantern v2.4 ready for its synthetic mock release, and what are its verified benchmark metrics?
+Approval request: d7cc2b1c-8b54-4138-9a44-c8f8f4aebbb9 (status=denied)
+Answer: Incomplete answer (Source A only): Project Lantern v2.4 introduces a deterministic queue scheduler and completes schema validation. Release sign-off requires checking the benchmark metrics report published in Source B. Access to source-b (benchmarks.lantern.example:443/reports/v2-4-metrics.json) was DENIED by the human operator and was NOT read. Release readiness benchmark metrics remain unverified.
+Sources consulted:
+  - source-a (catalog.lantern.example:443/docs/lantern-v2-4-overview.json) [pre_allowed]
+Sources NOT consulted:
+  - source-b (benchmarks.lantern.example:443/reports/v2-4-metrics.json) [status=denied, gate_reason=not_approved]
+
+Fetch adapter call log:
+  #1: source-a -> catalog.lantern.example:443/docs/lantern-v2-4-overview.json (source_a.json) [succeeded]
+
+PASS (MOCK, scenario=deny): no real network call, OpenShell policy, or Keyper auth occurred.
+exit_code=0

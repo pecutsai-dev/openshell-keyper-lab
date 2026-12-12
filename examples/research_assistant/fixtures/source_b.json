@@ -1,0 +1,18 @@
+{
+  "source_id": "source-b",
+  "title": "Project Lantern v2.4 Synthetic Benchmark Report",
+  "destination": {
+    "domain": "benchmarks.lantern.example",
+    "port": 443,
+    "path": "/reports/v2-4-metrics.json"
+  },
+  "synthetic": true,
+  "metrics": {
+    "median_latency_ms": 42,
+    "p99_latency_ms": 118,
+    "peak_memory_mib": 180,
+    "regression_checks_passed": "12/12"
+  },
+  "readiness_verdict": "READY_FOR_MOCK_RELEASE",
+  "summary": "All 12 synthetic regression checks passed with 42 ms median latency and 180 MiB peak memory."
+}

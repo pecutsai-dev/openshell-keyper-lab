@@ -1,0 +1,36 @@
+$ uv run --locked python examples/research_assistant/run_demo.py --decision approve
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+=== Research Assistant Demo [MODE: MOCK | scenario=approve] ===
+Transport: real MCP stdio agent server + separate gateway CLI + upstream approval_lab.cli
+Isolation: NONE (MOCK local fixtures; no OpenShell sandbox, no Keyper)
+
+1. Agent MCP tools: request_network_access, get_approval_status
+2. Read pre-allowed source-a (catalog.lantern.example:443/docs/lantern-v2-4-overview.json)
+   Discovered need for source-b (benchmarks.lantern.example:443/reports/v2-4-metrics.json)
+   Created pending request via Agent MCP: request_id=9785f08c-6924-4fc7-806b-3ff2c448c94e status=pending
+3. Pre-approval fetch for source-b: allowed=False reason=not_approved (calls=0, attempted=0)
+4. Upstream operator CLI (approve): status=approved approver=demo-approver
+5. Unapproved source-c with B's approval: allowed=False reason=change_mismatch (calls=0, attempted=0)
+6. Wrong path on B's host (benchmarks.lantern.example:443/reports/other-unapproved.json): allowed=False reason=destination_mismatch
+7. Assistant completed research: approval_status=approved sources_consulted=['source-a', 'source-b']
+8. Replay source-b with consumed request_id: allowed=False reason=already_consumed (calls=1, attempted=1)
+
+--- Final Research Report ---
+Mode: MOCK (synthetic fixtures, no real OpenShell isolation, no real Keyper)
+Question: Is Project Lantern v2.4 ready for its synthetic mock release, and what are its verified benchmark metrics?
+Approval request: 9785f08c-6924-4fc7-806b-3ff2c448c94e (status=approved)
+Answer: Project Lantern v2.4 introduces a deterministic queue scheduler and completes schema validation. Release sign-off requires checking the benchmark metrics report published in Source B. Verified benchmark report (source-b): verdict=READY_FOR_MOCK_RELEASE, median_latency_ms=42, p99_latency_ms=118, peak_memory_mib=180, regression_checks_passed=12/12.
+Sources consulted:
+  - source-a (catalog.lantern.example:443/docs/lantern-v2-4-overview.json) [pre_allowed]
+  - source-b (benchmarks.lantern.example:443/reports/v2-4-metrics.json) [approved_and_consumed]
+Sources NOT consulted:
+  - (none)
+
+Fetch adapter call log:
+  #1: source-a -> catalog.lantern.example:443/docs/lantern-v2-4-overview.json (source_a.json) [succeeded]
+  #2: source-b -> benchmarks.lantern.example:443/reports/v2-4-metrics.json (source_b.json) [succeeded]
+
+PASS (MOCK, scenario=approve): no real network call, OpenShell policy, or Keyper auth occurred.
+exit_code=0
