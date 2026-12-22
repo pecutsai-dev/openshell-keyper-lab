@@ -1,0 +1,16 @@
+{
+  "schema": "approval-timeline/v1",
+  "fixtures": [
+    "01-mock-req-tl-01.json",
+    "02-mock-req-tl-02.json",
+    "03-mock-req-tl-03.json",
+    "04-synthetic-req-tl-04.json",
+    "05-real-runtime-req-tl-05.json",
+    "06-mock-req-tl-06.json",
+    "07-mock-req-tl-07.json",
+    "08-mock-req-tl-08.json"
+  ],
+  "bundles": {
+    "generated-100": "bulk-100.json"
+  }
+}

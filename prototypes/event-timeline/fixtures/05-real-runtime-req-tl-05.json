@@ -1,0 +1,119 @@
+{
+  "schema": "approval-timeline/v1",
+  "request_id": "a45a7efd-1e37-4d74-89b8-68305a19ddb1",
+  "title": "Real OpenShell v0.1.6 validation (recorded evidence)",
+  "mode": "real-runtime",
+  "source": {
+    "kind": "live_report",
+    "description": "Copied from the committed validation report (openshell-gateway 0.1.6, real_keyper=false). Human identity was a mock."
+  },
+  "exported_at": null,
+  "recorded_stages": [
+    "consumption",
+    "gateway",
+    "runtime",
+    "outcome"
+  ],
+  "request": {
+    "sandbox_id": "mcp-b75c85e30a",
+    "destination": null,
+    "operation": "UpdateConfig addRule",
+    "fingerprint": null,
+    "reason": null,
+    "created_at": null,
+    "expires_at": null
+  },
+  "events": [
+    {
+      "stage": "outcome",
+      "time": null,
+      "actor": null,
+      "status": "refused",
+      "result": "curl exit 7",
+      "summary": "Control check before approval (not this request's action): curl: (7) Failed to connect to example.com port 443 after 130 ms: Couldn't connect to server",
+      "evidence": {
+        "kind": "live_report",
+        "ref": "docs/evidence/openshell-v0.1.6-live.json#checks.network_before_approval"
+      }
+    },
+    {
+      "stage": "gateway",
+      "time": null,
+      "actor": null,
+      "status": "refused",
+      "result": "PERMISSION_DENIED",
+      "summary": "Control check: a direct UpdateConfig without any approval was denied by the interceptor.",
+      "evidence": {
+        "kind": "live_report",
+        "ref": "docs/evidence/openshell-v0.1.6-live.json#checks.unapproved_direct_rpc_denied"
+      }
+    },
+    {
+      "stage": "gateway",
+      "time": null,
+      "actor": null,
+      "status": "success",
+      "result": "accepted version 2",
+      "summary": "Gateway accepted the approved change. runtime_policy_loaded=false at response time, so this alone does not prove activation.",
+      "evidence": {
+        "kind": "live_report",
+        "ref": "docs/evidence/openshell-v0.1.6-live.json#checks.mcp_to_real_gateway_submission"
+      }
+    },
+    {
+      "stage": "consumption",
+      "time": null,
+      "actor": null,
+      "status": "refused",
+      "result": "replay_rejected",
+      "summary": "Re-submitting the same approval was rejected.",
+      "evidence": {
+        "kind": "live_report",
+        "ref": "docs/evidence/openshell-v0.1.6-live.json#checks.mcp_replay_rejected"
+      }
+    },
+    {
+      "stage": "runtime",
+      "time": null,
+      "actor": null,
+      "status": "success",
+      "result": "active version 2",
+      "summary": "Sandbox reported the new policy version as active.",
+      "evidence": {
+        "kind": "live_report",
+        "ref": "docs/evidence/openshell-v0.1.6-live.json#checks.runtime_policy_active_version"
+      }
+    },
+    {
+      "stage": "outcome",
+      "time": null,
+      "actor": null,
+      "status": "success",
+      "result": "curl exit 0",
+      "summary": "After approval: HTTPS request succeeded",
+      "evidence": {
+        "kind": "live_report",
+        "ref": "docs/evidence/openshell-v0.1.6-live.json#checks.network_after_approval"
+      }
+    },
+    {
+      "stage": "outcome",
+      "time": null,
+      "actor": null,
+      "status": "refused",
+      "result": "curl exit 7",
+      "summary": "Control check, unapproved destination (not this request's action): curl: (7) Failed to connect to www.iana.org port 443 after 28 ms: Couldn't connect to server",
+      "evidence": {
+        "kind": "live_report",
+        "ref": "docs/evidence/openshell-v0.1.6-live.json#checks.unapproved_destination_denied"
+      }
+    }
+  ],
+  "notes": [
+    "The report records results but no per-step timestamps, so every event shows 'time not recorded' and events appear in report order.",
+    "Request and decision rows are not part of this report; they show as not recorded rather than being reconstructed.",
+    "Destination is not a field of the report and is left blank.",
+    "Control checks from the same validation run (before approval, direct RPC, unapproved destination) are listed for context; they are not actions of this request.",
+    "The report has no consumption-success field: the original consumption is implied by the accepted submission but not recorded, so only the refused replay appears in the consumption stage."
+  ]
+}

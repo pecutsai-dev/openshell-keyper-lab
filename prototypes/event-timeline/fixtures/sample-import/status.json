@@ -1,0 +1,17 @@
+{
+  "request_id": "4f1c2b7e-0000-4000-8000-0000000000a1",
+  "status": "approved",
+  "change": {
+    "domain": "api.example.com",
+    "operation": "network.allow",
+    "port": 443,
+    "protocol": "tcp",
+    "sandbox_id": "sandbox-demo"
+  },
+  "fingerprint": "c65776dbc1662ca7c3275790391c6735cd952af467c95f39e090f0103816d4b6",
+  "reason": "Read the example API",
+  "expires_at": 1796292300.0,
+  "approver_id": "demo-approver",
+  "consumed": true,
+  "consumed_at": 1796292075.0
+}

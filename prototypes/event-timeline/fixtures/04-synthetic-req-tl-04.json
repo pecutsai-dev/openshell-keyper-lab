@@ -1,0 +1,98 @@
+{
+  "schema": "approval-timeline/v1",
+  "request_id": "req-tl-04",
+  "title": "Approval consumed, then the gateway call failed",
+  "mode": "synthetic",
+  "source": {
+    "kind": "audit_export+synthetic",
+    "description": "Request, decision and consumption from the real store (actor openshell-interceptor). The gateway failure is synthetic and labelled on the event."
+  },
+  "exported_at": "2026-12-03T04:01:01Z",
+  "recorded_stages": [
+    "request",
+    "decision",
+    "consumption",
+    "gateway"
+  ],
+  "request": {
+    "sandbox_id": "sandbox-demo",
+    "destination": "api.example.com:443",
+    "operation": "network.allow",
+    "fingerprint": "c65776dbc1662ca7c3275790391c6735cd952af467c95f39e090f0103816d4b6",
+    "reason": "Download a dataset from api.example.com.",
+    "created_at": "2026-12-03T04:00:00Z",
+    "expires_at": "2026-12-03T04:05:00Z"
+  },
+  "events": [
+    {
+      "time": "2026-12-03T04:00:00Z",
+      "actor": "mcp-requester",
+      "evidence": {
+        "kind": "audit_event",
+        "ref": "audit_events.event_id=14",
+        "raw": {
+          "event": "requested",
+          "actor": "mcp-requester",
+          "detail": "c65776dbc1662ca7c3275790391c6735cd952af467c95f39e090f0103816d4b6",
+          "request_id": "req-tl-04"
+        }
+      },
+      "stage": "request",
+      "status": "info",
+      "result": "created",
+      "summary": "Agent request recorded with operation fingerprint."
+    },
+    {
+      "time": "2026-12-03T04:00:30Z",
+      "actor": "demo-approver",
+      "evidence": {
+        "kind": "audit_event",
+        "ref": "audit_events.event_id=15",
+        "raw": {
+          "event": "decision",
+          "actor": "demo-approver",
+          "detail": "approved",
+          "request_id": "req-tl-04"
+        }
+      },
+      "stage": "decision",
+      "status": "success",
+      "result": "approved",
+      "summary": "Human decision: approved."
+    },
+    {
+      "time": "2026-12-03T04:01:00Z",
+      "actor": "openshell-interceptor",
+      "evidence": {
+        "kind": "audit_event",
+        "ref": "audit_events.event_id=16",
+        "raw": {
+          "event": "consume",
+          "actor": "openshell-interceptor",
+          "detail": "consumed",
+          "request_id": "req-tl-04"
+        }
+      },
+      "stage": "consumption",
+      "status": "success",
+      "result": "consumed",
+      "summary": "Approval matched the exact operation and was consumed once."
+    },
+    {
+      "stage": "gateway",
+      "time": "2026-12-03T04:01:01Z",
+      "actor": "openshell-gateway",
+      "status": "error",
+      "result": "gateway_rpc_unavailable",
+      "summary": "SYNTHETIC: gateway reported failure after the approval was consumed. This version does not restore the approval or retry.",
+      "evidence": {
+        "kind": "synthetic",
+        "ref": "generate_fixtures.py (fixture 04)"
+      }
+    }
+  ],
+  "notes": [
+    "Consumed does not mean executed: runtime activation and network outcome have no evidence, so they are shown as unknown.",
+    "A failure after consumption burns the approval (README, scope and limits)."
+  ]
+}

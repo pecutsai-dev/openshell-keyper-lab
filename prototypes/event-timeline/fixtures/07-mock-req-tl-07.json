@@ -1,0 +1,102 @@
+{
+  "schema": "approval-timeline/v1",
+  "request_id": "req-tl-07",
+  "title": "Denied, then a later approval attempt refused (already_decided)",
+  "mode": "mock",
+  "source": {
+    "kind": "audit_export",
+    "description": "Audit rows produced by the real ApprovalService/ApprovalStore with a fixed fake clock (temporary SQLite). Request IDs renamed for readability. Lab record, not tamper-proof."
+  },
+  "exported_at": "2026-12-03T07:01:05Z",
+  "recorded_stages": [
+    "request",
+    "decision",
+    "consumption"
+  ],
+  "request": {
+    "sandbox_id": "sandbox-demo",
+    "destination": "api.example.com:443",
+    "operation": "network.allow",
+    "fingerprint": "c65776dbc1662ca7c3275790391c6735cd952af467c95f39e090f0103816d4b6",
+    "reason": "Mirror a file from api.example.com.",
+    "created_at": "2026-12-03T07:00:00Z",
+    "expires_at": "2026-12-03T07:05:00Z"
+  },
+  "events": [
+    {
+      "time": "2026-12-03T07:00:00Z",
+      "actor": "mcp-requester",
+      "evidence": {
+        "kind": "audit_event",
+        "ref": "audit_events.event_id=19",
+        "raw": {
+          "event": "requested",
+          "actor": "mcp-requester",
+          "detail": "c65776dbc1662ca7c3275790391c6735cd952af467c95f39e090f0103816d4b6",
+          "request_id": "req-tl-07"
+        }
+      },
+      "stage": "request",
+      "status": "info",
+      "result": "created",
+      "summary": "Agent request recorded with operation fingerprint."
+    },
+    {
+      "time": "2026-12-03T07:00:30Z",
+      "actor": "demo-approver",
+      "evidence": {
+        "kind": "audit_event",
+        "ref": "audit_events.event_id=20",
+        "raw": {
+          "event": "decision",
+          "actor": "demo-approver",
+          "detail": "denied",
+          "request_id": "req-tl-07"
+        }
+      },
+      "stage": "decision",
+      "status": "refused",
+      "result": "denied",
+      "summary": "Human decision: denied."
+    },
+    {
+      "time": "2026-12-03T07:00:55Z",
+      "actor": "demo-approver",
+      "evidence": {
+        "kind": "audit_event",
+        "ref": "audit_events.event_id=21",
+        "raw": {
+          "event": "decision",
+          "actor": "demo-approver",
+          "detail": "already_decided",
+          "request_id": "req-tl-07"
+        }
+      },
+      "stage": "decision",
+      "status": "refused",
+      "result": "already_decided",
+      "summary": "Decision attempt refused (already_decided). Logged as event 'decision', but no decision was made."
+    },
+    {
+      "time": "2026-12-03T07:01:05Z",
+      "actor": "mock-policy-adapter",
+      "evidence": {
+        "kind": "audit_event",
+        "ref": "audit_events.event_id=22",
+        "raw": {
+          "event": "consume",
+          "actor": "mock-policy-adapter",
+          "detail": "not_approved",
+          "request_id": "req-tl-07"
+        }
+      },
+      "stage": "consumption",
+      "status": "refused",
+      "result": "not_approved",
+      "summary": "Consumption refused (not_approved); approval not used by this attempt."
+    }
+  ],
+  "notes": [
+    "The first decision is final. The second attempt is logged as event 'decision' with detail 'already_decided' and does not change the request."
+  ]
+}
