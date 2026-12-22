@@ -1,0 +1,60 @@
+{
+  "events": [
+    {
+      "event_id": 1,
+      "request_id": "4f1c2b7e-0000-4000-8000-0000000000a1",
+      "event": "requested",
+      "actor": "mcp-requester",
+      "timestamp": 1796292000.0,
+      "detail": "c65776dbc1662ca7c3275790391c6735cd952af467c95f39e090f0103816d4b6"
+    },
+    {
+      "event_id": 2,
+      "request_id": "4f1c2b7e-0000-4000-8000-0000000000a1",
+      "event": "consume",
+      "actor": "mock-policy-adapter",
+      "timestamp": 1796292012.0,
+      "detail": "not_approved"
+    },
+    {
+      "event_id": 3,
+      "request_id": "4f1c2b7e-0000-4000-8000-0000000000a1",
+      "event": "decision_rejected",
+      "actor": "unverified-or-unauthorized",
+      "timestamp": 1796292030.0,
+      "detail": "approver_not_authorized"
+    },
+    {
+      "event_id": 4,
+      "request_id": "4f1c2b7e-0000-4000-8000-0000000000a1",
+      "event": "decision",
+      "actor": "demo-approver",
+      "timestamp": 1796292055.0,
+      "detail": "approved"
+    },
+    {
+      "event_id": 5,
+      "request_id": "4f1c2b7e-0000-4000-8000-0000000000a1",
+      "event": "consume",
+      "actor": "mock-policy-adapter",
+      "timestamp": 1796292069.0,
+      "detail": "change_mismatch"
+    },
+    {
+      "event_id": 6,
+      "request_id": "4f1c2b7e-0000-4000-8000-0000000000a1",
+      "event": "consume",
+      "actor": "mock-policy-adapter",
+      "timestamp": 1796292075.0,
+      "detail": "consumed"
+    },
+    {
+      "event_id": 7,
+      "request_id": "4f1c2b7e-0000-4000-8000-0000000000a1",
+      "event": "consume",
+      "actor": "mock-policy-adapter",
+      "timestamp": 1796292084.0,
+      "detail": "already_consumed"
+    }
+  ]
+}

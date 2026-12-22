@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Approval event timeline</title>
+<script>
+(()=>{const m=matchMedia("(prefers-color-scheme: dark)");const set=()=>document.documentElement.setAttribute("data-bs-theme",m.matches?"dark":"light");set();m.addEventListener("change",set)})();
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar ap-nav"><div class="container"><span class="navbar-brand mb-0">Approval timeline</span><div class="d-flex flex-wrap"><a href="#overview">Overview</a><a href="#requests">Requests</a><a href="#import">Import</a></div></div></nav>
+
+<header class="container ap-hero pt-5 pb-4">
+<h1 class="mb-3">Approval and execution, side by side.</h1>
+<p class="lead mb-4">What did the agent ask for, who decided, and what actually happened afterwards. A stage without evidence is shown as unknown, never as success.</p>
+<div class="ap-callout p-3"><b>Mode labels are per request.</b> Mock and synthetic fixtures do not show enforced network isolation. The audit store is a lab record (SQLite), not tamper-proof evidence. Human identity is a mock in every fixture, including the recorded OpenShell run.</div>
+</header>
+
+<main class="container pb-5">
+<section id="overview" class="ap-card p-3 p-md-4 mb-4" aria-labelledby="ov-h">
+<div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3"><h2 class="ap-h mb-0" id="ov-h">Overview</h2><span class="small ap-mute">Select a card to filter the list</span></div>
+<div class="ap-tiles mb-4" id="tiles"></div>
+<h3 class="ap-label mb-2">Evidence by stage, across all requests</h3>
+<div class="ap-funnel" id="funnel"></div>
+<div class="d-flex flex-wrap gap-3 mt-3 small ap-mute" aria-label="Legend"><span class="fw-semibold">Legend</span><span class="ap-key sq s-success"><i></i>has success</span><span class="ap-key sq s-refused"><i></i>refused or error only</span><span class="ap-key hatch"><i></i>no evidence</span></div>
+</section>
+
+<div id="list-view">
+<section id="requests" class="ap-card p-3 p-md-4 mb-3" aria-label="Filters">
+<div class="row g-3 align-items-end">
+<div class="col-12 col-lg-4"><label class="ap-label" for="q">Search ID, title, destination or result</label><input id="q" class="form-control" type="search" autocomplete="off" placeholder="e.g. already_consumed"></div>
+<div class="col-12 col-lg-8"><div class="ap-label" id="outcome-label">Outcome</div>
+<div class="ap-seg" role="radiogroup" aria-labelledby="outcome-label">
+<input type="radio" class="btn-check" name="outcome" id="o-all" value="" checked><label class="btn" for="o-all">All</label>
+<input type="radio" class="btn-check" name="outcome" id="o-executed" value="executed"><label class="btn" for="o-executed">Executed</label>
+<input type="radio" class="btn-check" name="outcome" id="o-blocked" value="blocked"><label class="btn" for="o-blocked">Blocked</label>
+<input type="radio" class="btn-check" name="outcome" id="o-pending" value="pending"><label class="btn" for="o-pending">Pending</label>
+<input type="radio" class="btn-check" name="outcome" id="o-unknown" value="unknown"><label class="btn" for="o-unknown">Unknown</label>
+</div></div>
+<div class="col-6 col-lg-3"><label class="ap-label" for="dataset">Dataset</label><select id="dataset" class="form-select"><option value="examples">Examples (8 hand-picked)</option><option value="generated-100">Generated (100 requests)</option></select></div>
+<div class="col-6 col-lg-3"><label class="ap-label" for="mode">Mode</label><select id="mode" class="form-select"><option value="">All modes</option><option value="mock">mock</option><option value="synthetic">synthetic</option><option value="real-runtime">real-runtime</option><option value="imported">imported</option></select></div>
+<div class="col-6 col-lg-3"><label class="ap-label" for="tz">Time zone</label><select id="tz" class="form-select"><option value="UTC">UTC</option><option value="local">Local</option><option value="Asia/Taipei">Taipei</option><option value="America/Los_Angeles">Los Angeles</option></select></div>
+<div class="col-6 col-lg-3 text-end"><button id="clear" class="btn btn-ap px-0" type="button">Clear filters</button></div>
+<div class="col-6 col-lg-3"><label class="ap-label" for="from-text">Created from <span class="ap-fmt">· 24-hour</span></label><div class="ap-dt"><input id="from-text" class="form-control" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YYYY-MM-DD HH:MM" aria-describedby="range-note"><button type="button" class="ap-cal" data-cal="from" aria-label="Pick a date for created from" title="Pick a date (type the time in the box, 24-hour)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 8.5h14M7 2.8v3.4M13 2.8v3.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><input id="from" type="datetime-local" step="60" tabindex="-1" aria-hidden="true" class="ap-dt-native"><input id="from-cal" type="date" tabindex="-1" aria-hidden="true" class="ap-dt-native"></div></div>
+<div class="col-6 col-lg-3"><label class="ap-label" for="to-text">Created to <span class="ap-fmt">· 24-hour</span></label><div class="ap-dt"><input id="to-text" class="form-control" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="YYYY-MM-DD HH:MM" aria-describedby="range-note"><button type="button" class="ap-cal" data-cal="to" aria-label="Pick a date for created to" title="Pick a date (type the time in the box, 24-hour)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 8.5h14M7 2.8v3.4M13 2.8v3.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><input id="to" type="datetime-local" step="60" tabindex="-1" aria-hidden="true" class="ap-dt-native"><input id="to-cal" type="date" tabindex="-1" aria-hidden="true" class="ap-dt-native"></div></div>
+<div class="col-12 col-lg-6"><div class="ap-label" id="range-label">Quick range <span class="ap-mute">(relative to the latest request in the dataset)</span></div>
+<div class="ap-seg" role="group" aria-labelledby="range-label" id="presets">
+<button type="button" class="btn" data-range="1">Last 1 h</button><button type="button" class="btn" data-range="6">Last 6 h</button><button type="button" class="btn" data-range="24">Last 24 h</button><button type="button" class="btn" data-range="0">All time</button>
+</div></div>
+<p class="small ap-mute mb-0" id="range-note" aria-live="polite"></p>
+</div>
+</section>
+<div class="ap-chip mb-3" id="range-chip" hidden><span id="range-chip-text"></span><button type="button" class="btn btn-ap" id="range-clear">Clear time range</button></div>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="ap-seg" role="radiogroup" aria-label="View">
+<input type="radio" class="btn-check" name="view" id="v-table" value="table" checked><label class="btn" for="v-table">Table</label>
+<input type="radio" class="btn-check" name="view" id="v-chart" value="chart"><label class="btn" for="v-chart">Chart</label>
+</div>
+<span class="small ap-mute" id="view-hint">Table: one row per request, paged. Chart: every matching request at once.</span>
+</div>
+<div id="list" class="ap-card mb-3"><p class="ap-mute p-4 mb-0">Loading fixtures…</p></div>
+<div id="chart" class="ap-card p-3 p-md-4 mb-3" hidden>
+<h3 class="ap-h mb-1">When requests arrived</h3>
+<p class="small ap-mute mb-2">One bar per <span id="hist-unit">hour</span> (labels in the selected time zone), stacked by outcome, for requests matching the other filters. Point at or focus a bar to see its counts; select it to show only that time, and select it again to go back.</p>
+<div class="d-flex flex-wrap align-items-center gap-2" id="zoom-bar">
+<div class="ap-seg" role="group" aria-label="Time scale"><button type="button" class="btn" data-zoom="day" aria-pressed="false">Day</button><button type="button" class="btn" data-zoom="week" aria-pressed="false">Week</button><button type="button" class="btn" data-zoom="all" aria-pressed="true">All</button></div>
+<div class="ap-znav" id="zoom-nav"><button type="button" class="btn btn-apsoft" id="z-prev" aria-label="Previous">‹</button><span id="z-label" aria-live="polite"></span><button type="button" class="btn btn-apsoft" id="z-next" aria-label="Next">›</button></div>
+</div>
+<div class="ap-hist-wrap"><div class="ap-hist" id="hist" role="group" aria-label="Requests per hour"></div><div class="ap-tip" id="hist-tip" role="tooltip" hidden></div></div>
+<div class="ap-hist-x" id="hist-x"></div>
+<h3 class="ap-h mt-4 mb-1">Each request, aligned to the moment it was created</h3>
+<p class="small ap-mute mb-2">Every row starts at 0 s. The blue band is the approval window; the red tick is that request's expiry. Select a row (or its blue request ID) to open that request.</p>
+<div class="d-flex flex-wrap gap-3 small ap-mute mb-2" aria-label="Legend"><span class="fw-semibold">Legend</span><span class="ap-key s-success"><i></i>success</span><span class="ap-key s-refused"><i></i>refused / expired</span><span class="ap-key s-error"><i></i>error</span><span class="ap-key s-info"><i></i>request created</span><span>◆ approval consumed</span></div><div class="d-flex flex-wrap gap-3 small ap-mute mb-2"><span><span class="fw-semibold">Row dot</span> = the request's outcome:</span><span class="ap-key s-success"><i></i>executed</span><span class="ap-key s-refused"><i></i>blocked</span><span class="ap-key s-pending"><i></i>pending</span><span class="ap-key s-unknown"><i></i>unknown</span></div>
+<div id="gantt" class="ap-gantt"></div>
+</div>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2" id="pager-row">
+<p id="count" class="small mb-0 ap-mute" aria-live="polite"></p>
+<div class="d-flex flex-wrap align-items-center gap-2" id="pager-ctl"><label class="small ap-mute" for="size">Rows per page</label><select id="size" class="form-select" style="width:auto;min-height:36px"><option>10</option><option selected>25</option><option>50</option><option>100</option></select>
+<nav class="ap-pager" aria-label="Pages" id="pager"></nav></div>
+</div>
+</div>
+<div id="detail-view" hidden>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<a class="btn btn-apsoft" href="#requests" id="back">← All requests</a>
+<div class="d-flex align-items-center gap-2"><span class="small ap-mute" id="pos"></span><a class="btn btn-apsoft" id="prev-r">‹ Previous request</a><a class="btn btn-apsoft" id="next-r">Next request ›</a></div>
+</div>
+<div id="detail"></div>
+</div>
+
+<section id="import" class="ap-card p-3 p-md-4 mt-5" aria-labelledby="im-h">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2"><div><h2 class="ap-h mb-0" id="im-h">Import your own audit export</h2><p class="small ap-mute mb-0">Optional: view a request from your own <code>approval-lab</code> run.</p></div><button class="btn btn-apsoft" type="button" id="im-toggle" aria-expanded="false" aria-controls="im-body">Open import <span aria-hidden="true">▾</span></button></div>
+<div id="im-body" class="mt-3" hidden>
+<p class="ap-mute mb-3" style="max-width:62ch">Paste or drop the JSON printed by <code>approval-lab audit &lt;request_id&gt;</code>. Add <code>approval-lab status &lt;request_id&gt;</code> to show the destination and expiry. Everything stays in this browser tab; nothing is uploaded or saved.</p>
+<label class="ap-drop mb-3" id="drop" for="files"><span class="ic" aria-hidden="true">⇪</span><span>Drag .json files here</span><span class="small">or</span><span class="btn btn-apsoft">Choose JSON files…</span><input id="files" type="file" accept=".json,application/json" multiple class="visually-hidden"></label>
+<div class="row g-3">
+<div class="col-12 col-md-7"><label class="ap-label" for="in-audit">Audit JSON (required)</label><textarea id="in-audit" class="form-control" spellcheck="false" placeholder='{"events": [{"event_id": 1, "request_id": "…", "event": "requested", …}]}'></textarea></div>
+<div class="col-12 col-md-5"><label class="ap-label" for="in-status">Status JSON (optional)</label><textarea id="in-status" class="form-control" spellcheck="false" placeholder='{"request_id": "…", "status": "approved", "change": {…}, …}'></textarea></div>
+</div>
+<div class="d-flex flex-wrap gap-2 mt-3"><button class="btn btn-apfill" id="do-import" type="button">Add to timeline</button><button class="btn btn-apsoft" id="sample" type="button">Load sample</button><button class="btn btn-ap" id="drop-imported" type="button">Remove imported</button></div>
+<div id="im-msg" class="mt-3" aria-live="polite"></div>
+</div>
+</section>
+</main>
+
+<dialog class="ap-sheet" id="sheet" aria-labelledby="sheet-h">
+<header class="d-flex justify-content-between align-items-center px-4 py-3"><h2 class="ap-h mb-0" id="sheet-h">Event</h2><button class="btn btn-ap" type="button" id="sheet-close">Done</button></header>
+<div class="px-4 py-3" id="sheet-body"></div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

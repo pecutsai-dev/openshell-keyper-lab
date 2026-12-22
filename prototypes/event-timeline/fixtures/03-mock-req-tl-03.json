@@ -1,0 +1,97 @@
+{
+  "schema": "approval-timeline/v1",
+  "request_id": "req-tl-03",
+  "title": "Expired with no decision; late approval and late apply refused",
+  "mode": "mock",
+  "source": {
+    "kind": "audit_export",
+    "description": "Audit rows produced by the real ApprovalService/ApprovalStore with a fixed fake clock (temporary SQLite). Request IDs renamed for readability. Lab record, not tamper-proof."
+  },
+  "exported_at": "2026-12-03T03:05:11Z",
+  "recorded_stages": [
+    "request",
+    "decision",
+    "consumption"
+  ],
+  "request": {
+    "sandbox_id": "sandbox-demo",
+    "destination": "api.example.com:443",
+    "operation": "network.allow",
+    "fingerprint": "c65776dbc1662ca7c3275790391c6735cd952af467c95f39e090f0103816d4b6",
+    "reason": "Fetch one page from api.example.com.",
+    "created_at": "2026-12-03T03:00:00Z",
+    "expires_at": "2026-12-03T03:05:00Z"
+  },
+  "events": [
+    {
+      "time": "2026-12-03T03:00:00Z",
+      "actor": "mcp-requester",
+      "evidence": {
+        "kind": "audit_event",
+        "ref": "audit_events.event_id=11",
+        "raw": {
+          "event": "requested",
+          "actor": "mcp-requester",
+          "detail": "c65776dbc1662ca7c3275790391c6735cd952af467c95f39e090f0103816d4b6",
+          "request_id": "req-tl-03"
+        }
+      },
+      "stage": "request",
+      "status": "info",
+      "result": "created",
+      "summary": "Agent request recorded with operation fingerprint."
+    },
+    {
+      "stage": "decision",
+      "time": "2026-12-03T03:05:00Z",
+      "actor": null,
+      "status": "expired",
+      "result": "expired",
+      "summary": "Request expired with no decision. Derived from approvals.expires_at; the audit store writes no event when a request simply times out.",
+      "evidence": {
+        "kind": "derived",
+        "ref": "approvals.expires_at"
+      }
+    },
+    {
+      "time": "2026-12-03T03:05:01Z",
+      "actor": "demo-approver",
+      "evidence": {
+        "kind": "audit_event",
+        "ref": "audit_events.event_id=12",
+        "raw": {
+          "event": "decision",
+          "actor": "demo-approver",
+          "detail": "expired",
+          "request_id": "req-tl-03"
+        }
+      },
+      "stage": "decision",
+      "status": "refused",
+      "result": "expired",
+      "summary": "Decision attempt refused (expired). Logged as event 'decision', but no decision was made."
+    },
+    {
+      "time": "2026-12-03T03:05:11Z",
+      "actor": "mock-policy-adapter",
+      "evidence": {
+        "kind": "audit_event",
+        "ref": "audit_events.event_id=13",
+        "raw": {
+          "event": "consume",
+          "actor": "mock-policy-adapter",
+          "detail": "expired",
+          "request_id": "req-tl-03"
+        }
+      },
+      "stage": "consumption",
+      "status": "refused",
+      "result": "expired",
+      "summary": "Consumption refused (expired); approval not used by this attempt."
+    }
+  ],
+  "notes": [
+    "The late approval attempt is stored as event 'decision' with actor demo-approver and detail 'expired'. Reading only the event name would wrongly suggest an approval.",
+    "The expiry itself has no audit row; the timeline derives it from expires_at and marks it as derived."
+  ]
+}
