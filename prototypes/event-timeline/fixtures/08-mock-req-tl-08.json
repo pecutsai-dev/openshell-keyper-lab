@@ -1,0 +1,103 @@
+{
+  "schema": "approval-timeline/v1",
+  "request_id": "req-tl-08",
+  "title": "Two concurrent applies: exactly one consumes the approval",
+  "mode": "mock",
+  "source": {
+    "kind": "audit_export",
+    "description": "Audit rows produced by the real ApprovalService/ApprovalStore with a fixed fake clock (temporary SQLite). Request IDs renamed for readability. Lab record, not tamper-proof."
+  },
+  "exported_at": "2026-12-03T08:00:30Z",
+  "recorded_stages": [
+    "request",
+    "decision",
+    "consumption"
+  ],
+  "request": {
+    "sandbox_id": "sandbox-demo",
+    "destination": "api.example.com:443",
+    "operation": "network.allow",
+    "fingerprint": "c65776dbc1662ca7c3275790391c6735cd952af467c95f39e090f0103816d4b6",
+    "reason": "Sync one dataset from api.example.com.",
+    "created_at": "2026-12-03T08:00:00Z",
+    "expires_at": "2026-12-03T08:05:00Z"
+  },
+  "events": [
+    {
+      "time": "2026-12-03T08:00:00Z",
+      "actor": "mcp-requester",
+      "evidence": {
+        "kind": "audit_event",
+        "ref": "audit_events.event_id=23",
+        "raw": {
+          "event": "requested",
+          "actor": "mcp-requester",
+          "detail": "c65776dbc1662ca7c3275790391c6735cd952af467c95f39e090f0103816d4b6",
+          "request_id": "req-tl-08"
+        }
+      },
+      "stage": "request",
+      "status": "info",
+      "result": "created",
+      "summary": "Agent request recorded with operation fingerprint."
+    },
+    {
+      "time": "2026-12-03T08:00:20Z",
+      "actor": "demo-approver",
+      "evidence": {
+        "kind": "audit_event",
+        "ref": "audit_events.event_id=24",
+        "raw": {
+          "event": "decision",
+          "actor": "demo-approver",
+          "detail": "approved",
+          "request_id": "req-tl-08"
+        }
+      },
+      "stage": "decision",
+      "status": "success",
+      "result": "approved",
+      "summary": "Human decision: approved."
+    },
+    {
+      "time": "2026-12-03T08:00:30Z",
+      "actor": "mock-policy-adapter",
+      "evidence": {
+        "kind": "audit_event",
+        "ref": "audit_events.event_id=25",
+        "raw": {
+          "event": "consume",
+          "actor": "mock-policy-adapter",
+          "detail": "consumed",
+          "request_id": "req-tl-08"
+        }
+      },
+      "stage": "consumption",
+      "status": "success",
+      "result": "consumed",
+      "summary": "Approval matched the exact operation and was consumed once."
+    },
+    {
+      "time": "2026-12-03T08:00:30Z",
+      "actor": "mock-policy-adapter",
+      "evidence": {
+        "kind": "audit_event",
+        "ref": "audit_events.event_id=26",
+        "raw": {
+          "event": "consume",
+          "actor": "mock-policy-adapter",
+          "detail": "already_consumed",
+          "request_id": "req-tl-08"
+        }
+      },
+      "stage": "consumption",
+      "status": "refused",
+      "result": "already_consumed",
+      "summary": "Consumption refused (already_consumed); approval not used by this attempt."
+    }
+  ],
+  "notes": [
+    "Two threads applied the same approval at the same clock time. BEGIN IMMEDIATE serialises them: one 'consumed', one 'already_consumed'.",
+    "This shows at most one successful consumption; it is not a load test."
+  ]
+}

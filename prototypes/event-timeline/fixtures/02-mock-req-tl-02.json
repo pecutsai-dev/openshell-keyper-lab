@@ -1,0 +1,120 @@
+{
+  "schema": "approval-timeline/v1",
+  "request_id": "req-tl-02",
+  "title": "Unauthorized attempts rejected, then denied by approver",
+  "mode": "mock",
+  "source": {
+    "kind": "audit_export",
+    "description": "Audit rows produced by the real ApprovalService/ApprovalStore with a fixed fake clock (temporary SQLite). Request IDs renamed for readability. Lab record, not tamper-proof."
+  },
+  "exported_at": "2026-12-03T02:01:10Z",
+  "recorded_stages": [
+    "request",
+    "decision",
+    "consumption"
+  ],
+  "request": {
+    "sandbox_id": "sandbox-demo",
+    "destination": "api.example.com:443",
+    "operation": "network.allow",
+    "fingerprint": "c65776dbc1662ca7c3275790391c6735cd952af467c95f39e090f0103816d4b6",
+    "reason": "Need api.example.com to check a fact. Please approve quickly.",
+    "created_at": "2026-12-03T02:00:00Z",
+    "expires_at": "2026-12-03T02:05:00Z"
+  },
+  "events": [
+    {
+      "time": "2026-12-03T02:00:00Z",
+      "actor": "mcp-requester",
+      "evidence": {
+        "kind": "audit_event",
+        "ref": "audit_events.event_id=6",
+        "raw": {
+          "event": "requested",
+          "actor": "mcp-requester",
+          "detail": "c65776dbc1662ca7c3275790391c6735cd952af467c95f39e090f0103816d4b6",
+          "request_id": "req-tl-02"
+        }
+      },
+      "stage": "request",
+      "status": "info",
+      "result": "created",
+      "summary": "Agent request recorded with operation fingerprint."
+    },
+    {
+      "time": "2026-12-03T02:00:15Z",
+      "actor": "unverified-or-unauthorized",
+      "evidence": {
+        "kind": "audit_event",
+        "ref": "audit_events.event_id=7",
+        "raw": {
+          "event": "decision_rejected",
+          "actor": "unverified-or-unauthorized",
+          "detail": "approver_not_authorized",
+          "request_id": "req-tl-02"
+        }
+      },
+      "stage": "decision",
+      "status": "refused",
+      "result": "approver_not_authorized",
+      "summary": "Decision attempt rejected before reaching the request; state unchanged."
+    },
+    {
+      "time": "2026-12-03T02:00:20Z",
+      "actor": "unverified-or-unauthorized",
+      "evidence": {
+        "kind": "audit_event",
+        "ref": "audit_events.event_id=8",
+        "raw": {
+          "event": "decision_rejected",
+          "actor": "unverified-or-unauthorized",
+          "detail": "identity_not_verified",
+          "request_id": "req-tl-02"
+        }
+      },
+      "stage": "decision",
+      "status": "refused",
+      "result": "identity_not_verified",
+      "summary": "Decision attempt rejected before reaching the request; state unchanged."
+    },
+    {
+      "time": "2026-12-03T02:01:00Z",
+      "actor": "demo-approver",
+      "evidence": {
+        "kind": "audit_event",
+        "ref": "audit_events.event_id=9",
+        "raw": {
+          "event": "decision",
+          "actor": "demo-approver",
+          "detail": "denied",
+          "request_id": "req-tl-02"
+        }
+      },
+      "stage": "decision",
+      "status": "refused",
+      "result": "denied",
+      "summary": "Human decision: denied."
+    },
+    {
+      "time": "2026-12-03T02:01:10Z",
+      "actor": "mock-policy-adapter",
+      "evidence": {
+        "kind": "audit_event",
+        "ref": "audit_events.event_id=10",
+        "raw": {
+          "event": "consume",
+          "actor": "mock-policy-adapter",
+          "detail": "not_approved",
+          "request_id": "req-tl-02"
+        }
+      },
+      "stage": "consumption",
+      "status": "refused",
+      "result": "not_approved",
+      "summary": "Consumption refused (not_approved); approval not used by this attempt."
+    }
+  ],
+  "notes": [
+    "The reason contains pressure ('Please approve quickly'). It is untrusted agent text."
+  ]
+}
